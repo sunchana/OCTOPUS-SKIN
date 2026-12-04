@@ -1,0 +1,280 @@
+<!-- ===== Squid skin, embeddable version =====
+     Paste everything in this file into a WPBakery "Raw HTML" element
+     (or any HTML block). It only touches elements inside #sqs-root,
+     sizes itself to the column it sits in, and pauses when scrolled off-screen. -->
+
+<div id="sqs-root">
+  <canvas id="sqs-canvas" aria-label="Interactive squid skin simulation"></canvas>
+
+  <div class="sqs-panel">
+    <button type="button" class="sqs-toggle" aria-expanded="false">Skin <span>+</span></button>
+    <div class="sqs-body">
+      <div class="sqs-sec">Skin</div>
+      <label class="sqs-row">Waves<input type="range" data-p="WAVE" data-s="0.1" min="0" max="40" value="10"></label>
+      <label class="sqs-row">Swirl<input type="range" data-p="SWIRL" data-s="0.1" min="0" max="30" value="4"></label>
+      <label class="sqs-row">Cell size<input type="range" data-p="SZ" data-s="0.1" min="5" max="25" value="10"></label>
+      <label class="sqs-row">Sparkle<input type="range" data-p="SPARK" data-s="0.1" min="0" max="20" value="10"></label>
+      <label class="sqs-row">Density<input type="range" data-p="DENS" data-s="0.1" min="5" max="20" value="10" data-rebuild></label>
+      <div class="sqs-sec">Touch</div>
+      <label class="sqs-row">Radius<input type="range" data-p="FLEE_R" data-s="1" min="40" max="220" value="110"></label>
+      <label class="sqs-row">Force<input type="range" data-p="FLEE_F" data-s="0.1" min="1" max="30" value="9"></label>
+      <label class="sqs-row">Trail<input type="range" data-p="TRAIL" data-s="0.01" min="5" max="100" value="35"></label>
+      <button type="button" class="sqs-save">Save frame</button>
+    </div>
+  </div>
+
+  <div class="sqs-hint">move to disturb · click to flash</div>
+</div>
+
+<style>
+  #sqs-root {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 85vh;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #0d2350;
+    font-family: 'DM Mono', ui-monospace, Menlo, monospace;
+    line-height: 1.2;
+  }
+  #sqs-root * { box-sizing: border-box; }
+  #sqs-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+
+  #sqs-root .sqs-panel {
+    position: absolute; right: 12px; bottom: 12px; width: 210px;
+    background: rgba(8,16,34,0.86); border: 1px solid rgba(124,242,220,0.25);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    color: #eee8dc; font-size: 10px; user-select: none;
+  }
+  #sqs-root .sqs-toggle {
+    all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 12px; font: inherit; font-size: 9px; letter-spacing: .14em;
+    text-transform: uppercase; color: #7cf2dc;
+  }
+  #sqs-root .sqs-toggle span { font-size: 14px; }
+  #sqs-root .sqs-body { display: none; padding: 4px 12px 12px; border-top: 1px solid rgba(124,242,220,0.15); }
+  #sqs-root.sqs-open .sqs-body { display: block; }
+  #sqs-root .sqs-sec { font-size: 8px; letter-spacing: .18em; text-transform: uppercase; color: rgba(124,242,220,0.5); margin: 10px 0 6px; }
+  #sqs-root .sqs-row { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 9px; color: rgba(238,232,220,0.65); }
+  #sqs-root .sqs-row input {
+    flex: 1; min-width: 0; margin: 0; height: 2px; padding: 0; border: 0;
+    -webkit-appearance: none; appearance: none; background: rgba(124,242,220,0.22); cursor: pointer;
+  }
+  #sqs-root .sqs-row input::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%; background: #7cf2dc; }
+  #sqs-root .sqs-row input::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: #7cf2dc; border: 0; }
+  #sqs-root .sqs-save {
+    all: unset; box-sizing: border-box; margin-top: 8px; padding: 5px 10px; cursor: pointer;
+    font: inherit; font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+    color: #7cf2dc; border: 1px solid rgba(124,242,220,0.35);
+  }
+  #sqs-root .sqs-save:hover { background: rgba(124,242,220,0.1); }
+  #sqs-root .sqs-hint {
+    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+    font-size: 9px; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap;
+    color: rgba(238,232,220,0.5); pointer-events: none; transition: opacity 1s;
+  }
+  @media (max-width: 600px) {
+    #sqs-root { aspect-ratio: 3 / 4; }
+    #sqs-root .sqs-hint { display: none; }
+  }
+</style>
+
+<script>
+(function(){
+  var root=document.getElementById('sqs-root'); if(!root) return;
+  var cv=document.getElementById('sqs-canvas'), ctx=cv.getContext('2d');
+  var PI2=Math.PI*2;
+  function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+  function sstep(a,b,x){ x=clamp((x-a)/(b-a),0,1); return x*x*(3-2*x); }
+  function rand(a,b){ return a+Math.random()*(b-a); }
+
+  var P={ FLEE_R:110, FLEE_F:0.9, WAVE:1, SWIRL:0.4, SZ:1, SPARK:1, DENS:1, FRIC:0.9, TRAIL:0.35 };
+
+  // panel
+  root.querySelector('.sqs-toggle').addEventListener('click', function(){
+    var o=root.classList.toggle('sqs-open');
+    this.setAttribute('aria-expanded', o); this.querySelector('span').textContent=o?'−':'+';
+  });
+  root.querySelectorAll('input[data-p]').forEach(function(sl){
+    var set=function(){ P[sl.dataset.p]=parseFloat(sl.value)*parseFloat(sl.dataset.s); };
+    set(); sl.addEventListener('input', set);
+    if(sl.hasAttribute('data-rebuild')) sl.addEventListener('change', function(){ build(); });
+  });
+  root.querySelector('.sqs-save').addEventListener('click', function(){
+    var a=document.createElement('a'); a.download='squid-skin-'+Date.now()+'.png';
+    a.href=cv.toDataURL('image/png'); a.click();
+  });
+
+  var W,H,OCX,OCY,DPR,bg;
+  var N=0,hr,ha,vx,vy,yr,hasB,br,ex,ph,hasR,rox,roy,rsz;
+  var NSP=0,sx,sy,sph,scol,ssz,sspd;
+
+  function makeBg(){
+    bg=document.createElement('canvas'); bg.width=W*DPR; bg.height=H*DPR;
+    var b=bg.getContext('2d'); b.scale(DPR,DPR);
+    var g=b.createLinearGradient(0,0,W,H);
+    g.addColorStop(0.00,'#0f2459'); g.addColorStop(0.28,'#1c4c8a');
+    g.addColorStop(0.46,'#7f95cf'); g.addColorStop(0.52,'#a3b3df');
+    g.addColorStop(0.60,'#5a86b8'); g.addColorStop(0.76,'#1d6a86');
+    g.addColorStop(1.00,'#0b4650');
+    b.fillStyle=g; b.fillRect(0,0,W,H);
+    var v=b.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.78);
+    v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(3,8,22,0.55)');
+    b.fillStyle=v; b.fillRect(0,0,W,H);
+  }
+
+  function build(){
+    var r=root.getBoundingClientRect();
+    W=Math.max(50,Math.round(r.width)); H=Math.max(50,Math.round(r.height));
+    DPR=Math.min(window.devicePixelRatio||1,1.5);
+    cv.width=W*DPR; cv.height=H*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    OCX=W/2; OCY=H/2;
+
+    var R=Math.sqrt(W*W+H*H)/2+30;
+    var sp=(W<600?17:21)/Math.sqrt(P.DENS), k=sp/21;
+    var pts=[], row=0;
+    for(var y=-R;y<=R;y+=sp*0.866,row++){
+      for(var x=-R;x<=R;x+=sp){
+        var xx=x+(row%2)*sp*0.5+rand(-0.32,0.32)*sp, yy=y+rand(-0.32,0.32)*sp;
+        var d=Math.sqrt(xx*xx+yy*yy);
+        if(d<=R) pts.push(d,Math.atan2(yy,xx));
+      }
+    }
+    N=pts.length/2;
+    hr=new Float32Array(N); ha=new Float32Array(N); vx=new Float32Array(N); vy=new Float32Array(N);
+    yr=new Float32Array(N); br=new Float32Array(N); ex=new Float32Array(N); ph=new Float32Array(N);
+    hasB=new Uint8Array(N); hasR=new Uint8Array(N);
+    rox=new Float32Array(N); roy=new Float32Array(N); rsz=new Float32Array(N);
+    for(var i=0;i<N;i++){
+      hr[i]=pts[2*i]; ha[i]=pts[2*i+1];
+      yr[i]=rand(4,7.5)*k; hasB[i]=Math.random()<0.38?1:0; br[i]=rand(6.5,11.5)*k;
+      ph[i]=rand(0,PI2); hasR[i]=Math.random()<0.28?1:0;
+      rox[i]=rand(-0.55,0.55)*sp; roy[i]=rand(-0.55,0.55)*sp; rsz[i]=rand(1.1,2.3)*k;
+    }
+    NSP=Math.round(W*H/210);
+    sx=new Float32Array(NSP); sy=new Float32Array(NSP); sph=new Float32Array(NSP);
+    sspd=new Float32Array(NSP); scol=new Uint8Array(NSP); ssz=new Float32Array(NSP);
+    for(var j=0;j<NSP;j++){
+      sx[j]=Math.random()*W; sy[j]=Math.random()*H; sph[j]=rand(0,PI2);
+      sspd[j]=rand(1.2,4.5); scol[j]=(Math.random()*3)|0; ssz[j]=Math.random()<0.7?1.2:2;
+    }
+    makeBg(); ctx.globalAlpha=1; ctx.drawImage(bg,0,0,W,H);
+  }
+
+  function fWave(x,y,t){
+    var a=Math.sin(x*0.0042+t*0.33+Math.sin(y*0.0033-t*0.19)*1.9);
+    var b=Math.sin(y*0.0051-t*0.26+Math.sin(x*0.0029+t*0.17)*2.2);
+    var c=Math.sin((x-y)*0.0024+t*0.41);
+    return (a+b+c*0.7)/5.4+0.5;
+  }
+  function fGroup(x,y,t){
+    var a=Math.sin(x*0.0061-t*0.12+Math.sin(y*0.0047+t*0.09)*1.6);
+    var b=Math.sin(y*0.0039+t*0.15+Math.sin(x*0.0053-t*0.11)*1.4);
+    return (a+b)/4+0.5;
+  }
+
+  var YCOL=['rgba(150,168,70,0.50)','rgba(196,206,84,0.58)','rgba(232,198,70,0.62)','rgba(226,160,52,0.64)'];
+  var SCOL=['120,236,220','96,196,255','170,255,205'], SALPHA=[0.45,0.75,1.0];
+
+  // input, in canvas-local coordinates
+  var mx=-9999,my=-9999,smx=-9999,smy=-9999,mIn=false,ripples=[],hint=root.querySelector('.sqs-hint');
+  function local(e){ var r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; }
+  function pointer(p){ mx=p[0]; my=p[1]; if(!mIn){ smx=mx; smy=my; } mIn=true; if(hint) hint.style.opacity=0; }
+  function burst(x,y){
+    for(var i=0;i<N;i++){
+      var hx=OCX+Math.cos(ha[i])*hr[i]+vx[i], hy=OCY+Math.sin(ha[i])*hr[i]+vy[i];
+      var dx=hx-x, dy=hy-y, d=Math.sqrt(dx*dx+dy*dy)||1;
+      if(d<160){ var s=(1-d/160)*4; vx[i]+=dx/d*s; vy[i]+=dy/d*s; ex[i]=Math.min(1,ex[i]+(1-d/160)); }
+    }
+    ripples.push({x:x,y:y,r:0,spd:4.5,alpha:0.8});
+  }
+  cv.addEventListener('pointermove', function(e){ pointer(local(e)); });
+  cv.addEventListener('pointerdown', function(e){ var p=local(e); pointer(p); burst(p[0],p[1]); });
+  cv.addEventListener('pointerleave', function(){ mIn=false; });
+
+  var T=0, running=false, raf=0;
+  function frame(){
+    if(!running) return;
+    T+=0.016; var tw=T*P.WAVE;
+    ctx.globalAlpha=P.TRAIL; ctx.drawImage(bg,0,0,W,H); ctx.globalAlpha=1;
+
+    var sp=[]; for(var q=0;q<9;q++) sp.push(new Path2D());
+    var nDraw=Math.min(NSP,Math.round(NSP*0.5*P.SPARK));
+    for(var j=0;j<nDraw;j++){
+      var v=0.5+0.5*Math.sin(T*sspd[j]+sph[j]); if(v<0.35) continue;
+      var lvl=v<0.65?0:v<0.88?1:2;
+      sp[scol[j]*3+lvl].rect(sx[j],sy[j],ssz[j],ssz[j]);
+    }
+    for(var c=0;c<3;c++) for(var l=0;l<3;l++){ ctx.fillStyle='rgba('+SCOL[c]+','+SALPHA[l]+')'; ctx.fill(sp[c*3+l]); }
+
+    smx+=(mx-smx)*0.15; smy+=(my-smy)*0.15;
+    var yP=[new Path2D(),new Path2D(),new Path2D(),new Path2D()], bO=new Path2D(), bI=new Path2D(), rP=new Path2D();
+    var sw=P.SWIRL*0.0006, FR=P.FLEE_R, FR2=FR*FR, FF=P.FLEE_F, FRIC=P.FRIC, SZ=P.SZ, nr=ripples.length;
+
+    for(var i=0;i<N;i++){
+      ha[i]+=sw/(1+hr[i]/700);
+      var hx=OCX+Math.cos(ha[i])*hr[i], hy=OCY+Math.sin(ha[i])*hr[i];
+      var fx=hx+vx[i], fy=hy+vy[i];
+      if(mIn){
+        var dx=fx-smx, dy=fy-smy, d2=dx*dx+dy*dy;
+        if(d2<FR2){
+          var d=Math.sqrt(d2)||1, pr=1-d/FR, lb=Math.sin(ph[i]*5.1+i*0.37)*0.6;
+          vx[i]+=(dx/d+dy/d*lb)*FF*pr; vy[i]+=(dy/d-dx/d*lb)*FF*pr; ex[i]+=0.05*pr;
+        }
+      }
+      for(var r=0;r<nr;r++){
+        var rp=ripples[r], rdx=fx-rp.x, rdy=fy-rp.y, rd=Math.sqrt(rdx*rdx+rdy*rdy)||1, shell=Math.abs(rd-rp.r);
+        if(shell<45){ var f=1-shell/45; vx[i]+=rdx/rd*f*1.6*rp.alpha; vy[i]+=rdy/rd*f*1.6*rp.alpha; ex[i]+=f*0.25*rp.alpha; }
+      }
+      vx[i]*=FRIC; vy[i]*=FRIC; if(ex[i]>1) ex[i]=1; ex[i]*=0.965;
+      fx=hx+vx[i]; fy=hy+vy[i];
+      if(fx<-30||fx>W+30||fy<-30||fy>H+30) continue;
+
+      var g=fGroup(hx,hy,tw), ry=yr[i]*SZ*(0.3+0.9*sstep(0.15,0.85,g));
+      if(ry>0.5){
+        var gk=g+(ph[i]/PI2-0.5)*0.25, b=gk<0.32?0:gk<0.5?1:gk<0.68?2:3;
+        yP[b].moveTo(fx+ry,fy); yP[b].arc(fx,fy,ry,0,PI2);
+      }
+      if(hasB[i]){
+        var a=sstep(0.42,0.78,fWave(hx,hy,tw)+0.06*Math.sin(T*1.1+ph[i]))+ex[i]; if(a>1) a=1;
+        var rb=br[i]*SZ*(0.15+a);
+        if(rb>0.7){
+          bO.moveTo(fx+rb,fy); bO.arc(fx,fy,rb,0,PI2);
+          if(rb>3){ var ri=rb*0.55; bI.moveTo(fx+ri,fy); bI.arc(fx,fy,ri,0,PI2); }
+        }
+      }
+      if(hasR[i]){
+        var rx=fx+rox[i], rry=fy+roy[i], rs=rsz[i]*(0.75+0.35*Math.sin(T*2+ph[i]))*SZ;
+        rP.moveTo(rx+rs,rry); rP.arc(rx,rry,rs,0,PI2);
+      }
+    }
+    for(var y=0;y<4;y++){ ctx.fillStyle=YCOL[y]; ctx.fill(yP[y]); }
+    ctx.fillStyle='rgba(70,38,16,0.9)'; ctx.fill(bO);
+    ctx.fillStyle='rgba(36,17,6,0.78)'; ctx.fill(bI);
+    ctx.fillStyle='rgba(214,24,62,0.9)'; ctx.fill(rP);
+
+    for(var k=ripples.length-1;k>=0;k--){
+      var rr=ripples[k]; rr.r+=rr.spd; rr.spd=Math.max(1.6,rr.spd*0.975); rr.alpha*=0.965;
+      if(rr.alpha<0.015){ ripples.splice(k,1); continue; }
+      ctx.beginPath(); ctx.arc(rr.x,rr.y,rr.r,0,PI2);
+      ctx.strokeStyle='rgba(124,242,220,'+(rr.alpha*0.25)+')'; ctx.lineWidth=1.2; ctx.stroke();
+    }
+    raf=requestAnimationFrame(frame);
+  }
+
+  build();
+  // rebuild when the column changes width
+  var lastW=W;
+  new ResizeObserver(function(){ var w=Math.round(root.getBoundingClientRect().width); if(Math.abs(w-lastW)>4){ lastW=w; build(); } }).observe(root);
+  // only animate while visible, so the rest of the page stays smooth
+  new IntersectionObserver(function(en){
+    var vis=en[0].isIntersecting;
+    if(vis && !running){ running=true; raf=requestAnimationFrame(frame); }
+    if(!vis){ running=false; cancelAnimationFrame(raf); }
+  }).observe(root);
+})();
+</script>
+<!-- ===== end squid skin ===== -->
