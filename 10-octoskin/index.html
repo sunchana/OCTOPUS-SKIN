@@ -170,7 +170,8 @@
 
   function build(){
     DPR=Math.min(window.devicePixelRatio||1,1.5);
-    W=window.innerWidth; H=window.innerHeight;
+    // an iframe can report 0x0 while it's still being laid out; never build at zero size
+    W=Math.max(2,window.innerWidth||document.documentElement.clientWidth); H=Math.max(2,window.innerHeight||document.documentElement.clientHeight);
     cv.width=W*DPR; cv.height=H*DPR;
     cv.style.width=W+'px'; cv.style.height=H+'px';
     ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -278,6 +279,7 @@
 
   var T=0;
   function frame(){
+    requestAnimationFrame(frame);   // schedule first, so one bad frame can't stop the loop
     T+=0.016;
     var tw=T*P.WAVE;
 
@@ -392,7 +394,6 @@
       ctx.lineWidth=1.2; ctx.stroke();
     }
 
-    requestAnimationFrame(frame);
   }
   frame();
 
