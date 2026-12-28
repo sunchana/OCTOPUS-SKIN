@@ -1,12 +1,13 @@
 const CV = document.getElementById('c');
-const W = 500, H = 500;
-const SCALE = 2;   // drawn at double size so the cells stay sharp
+const [W, H] = stageShape(500);
+const SCALE = stageScale(H, 3);   // drawn larger so the cells stay sharp
+coverStage(CV, W, H);
 CV.width = W*SCALE; CV.height = H*SCALE;
 const ctx = CV.getContext('2d');
 ctx.scale(SCALE, SCALE);
 
 // ── Gray-Scott RD ──────────────────────────────────────────────────────────
-const RW=100, RH=100, RN=RW*RH;
+const [RW, RH] = stageShape(100), RN=RW*RH;
 let rdA=new Float32Array(RN).fill(1), rdB=new Float32Array(RN).fill(0);
 let rdnA=new Float32Array(RN), rdnB=new Float32Array(RN);
 
@@ -38,7 +39,7 @@ function rdStep(){
 }
 
 // ── Excitable medium ───────────────────────────────────────────────────────
-const EW=180,EH=180,EN=EW*EH;
+const [EW, EH] = stageShape(180),EN=EW*EH;
 let exc=new Float32Array(EN), ref2=new Float32Array(EN);
 let etmp=new Float32Array(EN), rtmp=new Float32Array(EN);
 

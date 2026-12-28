@@ -33,11 +33,11 @@
 
 <script src="sketches.js"></script>
 <script>
-  // one card per sketch; pictures live in thumbs/ and are named by number (thumbs/01.jpg)
+  // one card per sketch; pictures live in thumbs/ and are named by number (thumbs/01.jpg, or .png for bare ones)
   for (const s of SKETCHES) {
     const a = document.createElement('a');
-    a.className = 'card'; a.href = s.folder + '/index.html';
-    a.innerHTML = `<img src="thumbs/${s.num}.jpg" alt="" width="640" height="640"><h2><span class="num">${s.num}</span>${s.title}</h2>`;
+    a.className = s.bare ? 'card bare' : 'card'; a.href = s.folder + '/index.html';
+    a.innerHTML = `<img src="thumbs/${s.num}.${s.bare ? 'png' : 'jpg'}" alt="" width="640" height="640"><h2><span class="num">${s.num}</span>${s.title}</h2>`;
     document.getElementById('grid').append(a);
   }
 </script>

@@ -5,53 +5,44 @@
   --bg: #0A0B12; --teal: #00E5CC; --coral: #E8705A; --cream: #EEE8DC;
   --soft: rgba(238,232,220,.68); --line: rgba(0,229,204,.25);
   --mono: 'DM Mono', ui-monospace, Menlo, monospace;
-  --round: 50%;            /* shape of the sketches: 50% = circle, 0 = square */
+  --round: 50%;            /* shape of the homepage pictures: 50% = circle, 0 = square */
 }
 html, body { min-height: 100%; background: var(--bg); }
 body { color: var(--cream); font: 13px/1.65 var(--mono); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 1px solid var(--teal); outline-offset: 5px; }
 
-/* ── sketch page ── */
-.sketch {
-  min-height: 100vh; min-height: 100svh; padding: 28px 20px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
-}
-#stage {
-  position: relative; flex: none; overflow: hidden;
-  width: min(100%, 760px, max(280px, calc(100vh - 290px))); aspect-ratio: 1;
-  border-radius: var(--round); background: #0d0d0d;
-  box-shadow: 0 0 0 1px var(--line), 0 0 90px rgba(0,229,204,.07);
-}
-#stage canvas { display: block; width: 100% !important; height: 100% !important; touch-action: manipulation; }
+/* ── sketch page: the sketch fills the window, the legend sits underneath ── */
+.sketch { height: 100vh; height: 100svh; display: flex; flex-direction: column; }
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#stage canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
 #hint {
-  position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; pointer-events: none;
-  font-size: 11px; color: #fff; text-shadow: 0 0 8px #000, 0 0 3px #000;
+  position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; pointer-events: none;
+  font-size: 12px; color: #fff; text-shadow: 0 0 8px #000, 0 0 3px #000;
   animation: fadeout 1.5s 3.5s forwards;
 }
 @keyframes fadeout { to { opacity: 0; } }
 
 /* ── legend ── */
 .legend {
-  width: 100%; max-width: 760px; min-height: 140px; text-align: center;
-  display: grid; grid-template-columns: 1fr minmax(0, 480px) 1fr; column-gap: 20px; align-items: start;
+  flex: none; padding: 14px 24px 18px; text-align: center;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 16px; align-items: center;
 }
-.legend h1 { font-size: 17px; font-weight: 400; line-height: 1.4; }
+.legend h1 { font-size: 16px; font-weight: 400; line-height: 1.4; }
 .num { color: var(--teal); margin-right: .7em; }
-.legend p { color: var(--soft); margin: 8px 0 14px; text-wrap: balance; }
-.step { font-size: 17px; line-height: 1.4; color: var(--teal); padding: 0 10px; justify-self: start; }
-.step:last-child { justify-self: end; }
+.legend p { color: var(--soft); margin: 2px 0 6px; text-wrap: balance; }
+.step { font-size: 20px; color: var(--teal); padding: 12px 14px; }
 .step:hover { color: var(--cream); }
 .key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: 12px; color: var(--soft); list-style: none; }
 .key li { display: flex; align-items: center; gap: 7px; }
 .key i { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(238,232,220,.35); }
 .key b { width: 130px; height: 7px; border-radius: 4px; }
-.home { position: fixed; top: 20px; left: 24px; font-size: 12px; color: var(--teal); z-index: 5; }
+.home { position: fixed; top: 20px; left: 24px; z-index: 5; padding: 8px 14px; font-size: 11px; color: var(--teal); background: rgba(10,11,18,.92); border: 1px solid var(--line); }
 .home:hover { color: var(--cream); }
 
 /* ── control panel ── */
 #panel {
-  position: fixed; right: 24px; bottom: 24px; z-index: 10; width: 230px; font-size: 11px;
+  position: fixed; right: 24px; top: 20px; z-index: 10; width: 230px; font-size: 11px;
   background: rgba(10,11,18,.92); border: 1px solid var(--line); user-select: none; -webkit-user-select: none;
 }
 #panel summary {
@@ -83,10 +74,10 @@ a { color: inherit; text-decoration: none; }
 @media (hover: none) { .cur { display: none; } }
 
 @media (max-width: 700px) {
-  .sketch { justify-content: flex-start; padding-top: 60px; }
-  .legend { grid-template-columns: 1fr 1fr; row-gap: 14px; }
+  .legend { grid-template-columns: 1fr 1fr; padding: 14px 16px 10px; }
   .legend > div { grid-column: 1 / -1; order: -1; }
-  #panel { position: static; order: 3; width: 100%; max-width: 420px; }
+  .step:last-child { justify-self: end; } .step:first-child { justify-self: start; }
+  .home { left: 12px; top: 12px; } #panel { right: 12px; top: 12px; width: 210px; }
 }
 
 /* ── homepage ── */
@@ -101,7 +92,8 @@ a { color: inherit; text-decoration: none; }
 .card:nth-child(5n+1):last-child, .card:nth-child(5n+3):last-child { grid-column: 3 / span 2; }
 .card:nth-child(5n+3):nth-last-child(2) { grid-column: 2 / span 2; }
 .card img { display: block; width: 100%; height: auto; aspect-ratio: 1; margin: 0 0 12px; border-radius: var(--round); background: #0d0d0d; box-shadow: 0 0 0 1px var(--line); transition: box-shadow .25s; }
-.card:hover img, .card:focus-visible img { box-shadow: 0 0 0 1px var(--teal), 0 0 60px rgba(0,229,204,.22); }
+.card.bare img { background: none; box-shadow: none; }
+.card:hover img, .card:focus-visible img, .card.bare:hover img { box-shadow: 0 0 0 1px var(--teal), 0 0 60px rgba(0,229,204,.22); }
 .card h2 { font-size: clamp(11px, 1.6vw, 15px); font-weight: 400; line-height: 1.5; white-space: nowrap; }
 .card h2 .num { margin-right: .5em; }
 @media (max-width: 620px) {

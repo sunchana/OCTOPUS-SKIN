@@ -32,6 +32,23 @@
       step(at(here + 1), '→', 'Next')));
   }
 
+  // For sketches with a fixed drawing size. stageShape gives [width, height] in the shape of the
+  // window with the area of a side x side square, so big screens cost no more to compute.
+  // coverStage then makes the canvas fill the window, whatever happens to its size.
+  window.stageShape = side => {
+    const r = Math.sqrt(stage.clientWidth / stage.clientHeight) || 1;
+    return [Math.round(side * r), Math.round(side / r)];
+  };
+  window.stageScale = (h, max) => Math.min(max, Math.max(1, stage.clientHeight * (devicePixelRatio || 1) / h));
+  window.coverStage = (canvas, w, h) => {
+    const fit = () => {
+      const k = Math.max(stage.clientWidth / w, stage.clientHeight / h);
+      canvas.style.cssText = `inset:auto; width:${w * k}px; height:${h * k}px; left:${(stage.clientWidth - w * k) / 2}px; top:${(stage.clientHeight - h * k) / 2}px`;
+    };
+    fit(); addEventListener('resize', fit);
+  };
+  new ResizeObserver(() => dispatchEvent(new Event('resize'))).observe(stage);
+
   // Sketches call this to get a panel. See any sketch.js for an example.
   window.makePanel = ({ modes, sliders = [], button }) => {
     const form = el('form', { onsubmit: e => e.preventDefault() });

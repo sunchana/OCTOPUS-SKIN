@@ -1,14 +1,15 @@
 const CV = document.getElementById('c');
-const W = 520, H = 520;
-const SCALE = 2;   // drawn at double size so the cells stay sharp
+const [W, H] = stageShape(520);
+const SCALE = stageScale(H, 3);   // drawn larger so the cells stay sharp; lower the 3 if it runs slowly
+coverStage(CV, W, H);
 CV.width = W*SCALE; CV.height = H*SCALE;
 const ctx = CV.getContext('2d');
 ctx.scale(SCALE, SCALE);
 
-const RW=160,RH=160,RN=RW*RH;
+const [RW,RH]=stageShape(160),RN=RW*RH;
 let rdA=new Float32Array(RN).fill(1),rdB=new Float32Array(RN).fill(0);
 let rdnA=new Float32Array(RN),rdnB=new Float32Array(RN);
-const BW=80,BH=80,BN=BW*BH;
+const [BW,BH]=stageShape(80),BN=BW*BH;
 let bgA=new Float32Array(BN).fill(1),bgB=new Float32Array(BN).fill(0);
 let bgnA=new Float32Array(BN),bgnB=new Float32Array(BN);
 
@@ -38,7 +39,7 @@ function rdStepGrid(A,B,nA2,nB2,gw,gh,f,k){
   A.set(nA2);B.set(nB2);
 }
 
-const EW=180,EH=180,EN=EW*EH;
+const [EW,EH]=stageShape(180),EN=EW*EH;
 let exc=new Float32Array(EN),refr=new Float32Array(EN);
 let etmp=new Float32Array(EN),rtmp=new Float32Array(EN);
 

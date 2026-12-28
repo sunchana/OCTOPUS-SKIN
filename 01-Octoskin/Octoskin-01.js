@@ -9,7 +9,9 @@ let points = [];
 let noiseOffset = 0;
 
 function setup() {
-  createCanvas(900, 900).parent('stage');
+  const [w, h] = stageShape(900);   // same area as 900 x 900, in the shape of the window
+  pixelDensity(stageScale(h, 2));
+  coverStage(createCanvas(w, h).parent('stage').elt, w, h);
   noStroke();
   colorMode(HSB, 360, 100, 100);
 

@@ -1,6 +1,7 @@
 // The list of sketches. The homepage, the legends and the arrows are all built from this.
 // To add one: create its folder, copy a block below, change the details.
 //
+//   bare: true removes the disc around its homepage picture, which is then a transparent .png
 //   key: the colour legend. Either [colour, label] dots, or one gradient: { gradient: '...', from: '...', to: '...' }
 
 const SKETCHES = [
@@ -33,18 +34,24 @@ const SKETCHES = [
   },
   {
     num: '10',
-    folder: '10-octoskin',
-    title: 'Squid skin particles',
-    text: 'Pigment cells drift on a loose hex grid over shimmering blue. They scatter from the cursor, and a click sends a ripple through the skin.',
-    key: [['#5a300a', 'chromatophores'], ['#dcb446', 'xanthophores'], ['#d6183e', 'erythrophores'], ['#78ecdc', 'sparkle']],
-    hint: 'move to disturb, click to flash'
+    folder: '10-Particles',
+    title: 'Particles',
+    bare: true,
+    text: 'Pigment cells circle slowly in the dark, with nothing behind them. They scatter from the cursor, and a click sends a ripple outwards.',
+    key: [
+      ['radial-gradient(#3a1b0a 45%, #8e5026 50%)', 'chromatophores'],
+      ['radial-gradient(#542c10 45%, #e8c646 50%)', 'xanthophores'],
+      ['#e02246', 'erythrophores'],
+      ['#78ecdc', 'sparkle']
+    ],
+    hint: 'move to scatter, click to explode'
   },
   {
     num: '11',
     folder: '11-Octoskin',
-    title: 'Particles',
-    text: 'Fine grains of pigment circle slowly in the dark. They scatter from the cursor, and a click sends a ripple outwards.',
-    key: [['#9e5828', 'chromatophores'], ['#f0ce4e', 'xanthophores'], ['#e8244a', 'erythrophores'], ['#78ecdc', 'sparkle']],
-    hint: 'move to scatter, click to explode'
+    title: 'Squid skin particles',
+    text: 'Pigment cells drift on a loose hex grid over shimmering blue. They scatter from the cursor, and a click sends a ripple through the skin.',
+    key: [['#5a300a', 'chromatophores'], ['#dcb446', 'xanthophores'], ['#d6183e', 'erythrophores'], ['#78ecdc', 'sparkle']],
+    hint: 'move to disturb, click to flash'
   }
 ];
