@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Octopus skin | Suncana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="index">
+  <h1>Octopus skin</h1>
+  <p class="intro">
+    A series of generative sketches exploring chromatophore mechanics, reaction-diffusion
+    pattern formation and excitable media. All running live in the browser, all in progress.
+  </p>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="about">
+    <p>I've always been fascinated by the way cephalopod skin moves: the rippling waves of colour, the dots appearing and disappearing. I wanted to try and recreate that in code.</p>
+    <p>I had the idea and the reference images. Claude did the heavy lifting: writing the simulation code, debugging it, and iterating toward something that actually looks like squid skin.</p>
+    <p>This is a living experiment. I'll keep pushing it further.</p>
+  </section>
+
+  <footer>
+    Suncana Gaillot, <a href="https://suncana.co">suncana.co</a><br>
+    Made with <a href="https://claude.ai">Claude Sonnet 4.6</a>. Reference: macro photography of <em>Loligo vulgaris</em>.
+  </footer>
+</div>
+
+<script src="sketches.js"></script>
+<script>
+  // one card per sketch; pictures live in thumbs/ and are named by number (thumbs/01.jpg)
+  for (const s of SKETCHES) {
+    const a = document.createElement('a');
+    a.className = 'card'; a.href = s.folder + '/index.html';
+    a.innerHTML = `<img src="thumbs/${s.num}.jpg" alt="" width="640" height="640"><h2><span class="num">${s.num}</span>${s.title}</h2>`;
+    document.getElementById('grid').append(a);
+  }
+</script>
+</body>
+</html>
