@@ -1,25 +1,65 @@
-This simulation models the living skin of a cephalopod — squid, octopus, cuttlefish — using two layered computational systems running simultaneously in the browser.
+# Octopus skin
 
-The background texture is driven by a Gray-Scott reaction-diffusion system — a pair of virtual chemicals (an activator and an inhibitor) that diffuse and react across a grid, spontaneously forming the organic spotted and labyrinthine patterns seen in animal pigmentation. The same mathematics underlies the spots on a leopard, the stripes on a zebrafish, and the patterns on real cephalopod skin.
+A series of generative sketches of living cephalopod skin: squid, octopus, cuttlefish. They run in the browser, with nothing to install, and they are all still in progress.
 
-On top of this, an excitable medium — modelled after the behaviour of biological nerve tissue — propagates travelling waves across the skin. Each point on the grid can fire, then enter a refractory period before it can fire again. This naturally produces circular wavefronts that annihilate on collision, closely matching how chromatophore expansion signals actually spread across a squid's mantle.
+**[Open the sketches](https://sunchana.github.io/OCTOPUS-SKIN/)**
 
-Three cell types are rendered: large dark chromatophores (pigment-filled sacs that expand under muscular control), smaller yellow-green xanthophores, and tiny scattered erythrophores that provide the magenta-red punctuation visible in close-up photography of real squid skin. All cells are invisible at rest and only appear as an excitation wave passes through them.
+Newest first.
 
+## 11. Squid skin particles
 
+<img src="https://sunchana.github.io/OCTOPUS-SKIN/thumbs/11.jpg" width="400" alt="Brown, gold and olive pigment cells over shimmering blue">
+
+**[Open 11](https://sunchana.github.io/OCTOPUS-SKIN/11-Octoskin/index.html)** (`11-Octoskin/`): pigment cells drift on a loose hex grid over shimmering blue. They scatter from the cursor, and a click sends a ripple through the skin.
+
+## 10. Particles
+
+<img src="https://sunchana.github.io/OCTOPUS-SKIN/thumbs/10.png" width="400" alt="A ring of brown, yellow and red pigment cells with nothing behind them">
+
+**[Open 10](https://sunchana.github.io/OCTOPUS-SKIN/10-Particles/index.html)** (`10-Particles/`): pigment cells circle slowly in the dark, with nothing behind them. They scatter from the cursor, and a click sends a ripple outwards.
+
+## 09. Pointillist skin
+
+<img src="https://sunchana.github.io/OCTOPUS-SKIN/thumbs/09.jpg" width="400" alt="Small pigment cells over a pale blue, iridescent ground">
+
+**[Open 09](https://sunchana.github.io/OCTOPUS-SKIN/09-Octoskin/index.html)** (`09-Octoskin/`): hex-packed pigment cells over an iridescent ground, itself driven by a second, slower reaction-diffusion field. Click or drag to start a wave.
 
 https://github.com/user-attachments/assets/736ba7ea-7ed3-4156-a690-455ab538c800
 
+## 08. Excitable medium
 
+<img src="https://sunchana.github.io/OCTOPUS-SKIN/thumbs/08.jpg" width="400" alt="Scattered dark and yellow pigment cells over cloudy blue">
 
-Technique
-Gray-Scott RD + excitable medium, Canvas 2D, pure JS
+**[Open 08](https://sunchana.github.io/OCTOPUS-SKIN/08-Octoskin/index.html)** (`08-Octoskin/`): each cell fires when a neighbour crosses a threshold, then goes quiet. Circular waves travel across the skin and cancel out where they meet. Click or drag to start a wave.
 
-Interaction
-Click or drag to inject a wavefront; sliders control speed, density, and expansion
+## 01. Drifting oscillators
 
-Reference
-Close-up photography of Loligo vulgaris (European squid) skin
+<img src="https://sunchana.github.io/OCTOPUS-SKIN/thumbs/01.jpg" width="400" alt="Tiny coloured points scattered on black">
 
-Made with
-Claude Sonnet 4.6 — iterative creative coding session
+**[Open 01](https://sunchana.github.io/OCTOPUS-SKIN/01-Octoskin/index.html)** (`01-Octoskin/`): nine hundred points drift on a noise field, each running its own clock. When one fires, it nudges its neighbours forward.
+
+## How the skin works
+
+Sketches 08 and 09 run two systems at once.
+
+**The background** is a Gray-Scott reaction-diffusion system. Two virtual chemicals, an activator and an inhibitor, spread and react across a grid, and spots and labyrinths form by themselves. The same mathematics is used to explain a leopard's spots and a zebrafish's stripes.
+
+**The waves** come from an excitable medium, modelled on nerve tissue. Each point on the grid can fire, then has to rest before it can fire again. That makes circular waves that vanish when they collide, much like the signals that spread across a squid's mantle.
+
+The pigment cells come in three kinds:
+
+- **Chromatophores:** large and dark, sacs of pigment that expand under muscular control.
+- **Xanthophores:** smaller, yellow to green.
+- **Erythrophores:** tiny and scattered, the magenta-red dots seen in close-up photographs of squid skin.
+
+Sketches 10 and 11 keep the same three kinds of cell, but move them as particles instead.
+
+## Run it yourself
+
+Download the files and open `index.html`. Every sketch has sliders to change how it moves.
+
+## Source
+
+Reference: close-up photography of *Loligo vulgaris*, the European squid.
+
+By Suncana Gaillot, [suncana.co](https://suncana.co). Made with Claude Sonnet 4.6.
